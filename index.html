@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>你的专属氛围感标签</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#fbfcfd; --card:#ffffff;
+  --ink:#2b2f36; --soft:#5d6470; --faint:#9aa2af;
+  --slate:#7c8ba0; --slate-deep:#52617a; --slate-soft:#e7ecf2;
+  --cream:#c9b89a; --cream-soft:#f3eee3;
+  --line:#e2e7ee; --radius:24px; --shadow:0 12px 34px rgba(80,95,120,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(1100px 680px at 85% -10%, rgba(201,184,154,.18), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(124,139,160,.16), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; line-height:1.6;
+}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px;}
+.view{display:none;animation:fadeIn .45s ease both;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+#home{min-height:100vh;padding:40px 0;}
+#home.active{display:flex;flex-direction:column;justify-content:center;}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:42px 30px 34px;position:relative;overflow:hidden;}
+.hero .blob{position:absolute;width:180px;height:180px;border-radius:50%;filter:blur(10px);opacity:.5;}
+.hero .blob.b1{background:var(--slate-soft);top:-60px;right:-50px;}
+.hero .blob.b2{background:var(--cream-soft);bottom:-70px;left:-60px;}
+.hero .inner{position:relative;}
+.hero .kicker{letter-spacing:.3em;font-size:12px;color:var(--cream);margin-bottom:18px;}
+.hero h1{font-weight:900;font-size:30px;line-height:1.4;margin-bottom:16px;}
+.hero h1 .hl{color:var(--slate-deep);}
+.hero p.desc{color:var(--soft);font-size:15px;margin-bottom:26px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px;}
+.tag{font-size:13px;color:var(--slate-deep);background:var(--slate-soft);border-radius:999px;padding:6px 14px;}
+.meta-row{display:flex;gap:18px;padding:16px 0 26px;border-top:1px dashed var(--line);}
+.meta-row .m{flex:1;text-align:center;}
+.meta-row .m b{display:block;font-size:22px;color:var(--slate-deep);}
+.meta-row .m span{font-size:12px;color:var(--faint);}
+.btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-size:17px;font-weight:700;letter-spacing:.14em;color:#fff;background:linear-gradient(135deg,var(--slate),var(--slate-deep));padding:17px 20px;border-radius:18px;box-shadow:0 12px 24px rgba(82,97,122,.3);transition:transform .18s ease,box-shadow .18s ease;}
+.btn:active{transform:translateY(2px);}
+.btn.ghost{background:transparent;color:var(--slate-deep);border:1.5px solid var(--slate);box-shadow:none;margin-top:14px;}
+.disclaimer{margin-top:22px;text-align:center;font-size:12px;color:var(--faint);}
+
+#quiz{padding:28px 0 40px;}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.quiz-head .step{font-size:14px;color:var(--soft);white-space:nowrap;font-weight:500;}
+.progress{flex:1;height:9px;background:#e6ebf0;border-radius:999px;overflow:hidden;}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--cream),var(--slate));transition:width .4s ease;}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px 24px 24px;margin-top:10px;}
+.q-index{font-size:12px;letter-spacing:.25em;color:var(--cream);margin-bottom:12px;}
+.q-title{font-size:21px;font-weight:700;line-height:1.55;margin-bottom:24px;}
+.opts{display:flex;flex-direction:column;gap:14px;}
+.opt{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:var(--paper);transition:all .18s ease;}
+.opt:hover{border-color:var(--slate);}
+.opt .badge{flex:0 0 30px;height:30px;border-radius:10px;background:#eceff3;color:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+.opt .txt{font-size:15.5px;color:var(--ink);}
+.opt.selected{border-color:var(--slate);background:var(--slate-soft);}
+.opt.selected .badge{background:var(--slate);color:#fff;}
+.quiz-foot{display:flex;gap:12px;margin-top:22px;}
+.quiz-foot .btn{flex:1;}
+.btn-back{flex:0 0 48px;border:1.5px solid var(--line);background:var(--card);border-radius:18px;color:var(--soft);font-size:18px;cursor:pointer;}
+.q-card.enter{animation:qIn .38s ease both;}
+@keyframes qIn{from{opacity:0;transform:translateX(26px);}to{opacity:1;transform:translateX(0);}}
+
+#result{padding:30px 0 50px;}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;}
+.result-banner{padding:40px 26px 30px;text-align:center;color:#fff;}
+.result-banner .r-kicker{letter-spacing:.28em;font-size:12px;opacity:.9;margin-bottom:14px;}
+.result-banner .r-avatar{width:84px;height:84px;margin:0 auto 16px;border-radius:28px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;}
+.result-banner .r-name{font-size:28px;font-weight:900;letter-spacing:.06em;}
+.result-banner .r-cat{margin-top:8px;font-size:14px;opacity:.92;}
+.r-quote{margin:0 26px;padding:22px 20px;background:var(--cream-soft);border-left:3px solid var(--cream);border-radius:0 16px 16px 0;font-size:17px;font-weight:500;color:var(--ink);margin-top:24px;}
+.r-body{padding:26px 26px 10px;}
+.r-block{margin-bottom:24px;}
+.r-block h3{font-size:16px;color:var(--slate-deep);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.r-block h3::before{content:"";width:8px;height:8px;background:var(--cream);border-radius:3px;transform:rotate(45deg);}
+.r-block p{font-size:15px;color:var(--soft);}
+.trait-list{display:flex;flex-wrap:wrap;gap:10px;}
+.trait-list span{background:var(--slate-soft);color:var(--slate-deep);border-radius:999px;padding:7px 14px;font-size:13.5px;}
+.egg{background:var(--paper);border:1px dashed var(--cream);border-radius:16px;padding:16px 18px;font-size:14px;color:var(--cream);}
+.bars{display:flex;flex-direction:column;gap:12px;}
+.bar-row{display:flex;align-items:center;gap:12px;}
+.bar-row .bl{flex:0 0 70px;font-size:13px;color:var(--soft);}
+.bar-row .bt{flex:1;height:9px;background:#e8edf1;border-radius:999px;overflow:hidden;}
+.bar-row .bt i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cream),var(--slate));}
+.bar-row .bv{flex:0 0 30px;text-align:right;font-size:12px;color:var(--faint);}
+.r-note{font-size:12px;color:var(--faint);margin-top:8px;}
+.result-actions{padding:0 26px 30px;}
+.share-tip{text-align:center;font-size:12px;color:var(--faint);margin:18px 0 0;}
+
+@media (max-width:480px){
+  .hero{padding:32px 22px 26px;}
+  .hero h1{font-size:25px;}
+  .q-card{padding:24px 18px 18px;}
+  .q-title{font-size:19px;}
+  .result-banner .r-name{font-size:24px;}
+  .r-body{padding:22px 20px 8px;}
+  .result-actions{padding:0 20px 26px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="inner">
+        <div class="kicker">气 质 氛 围 自 我 标 签</div>
+        <h1>测一测<br>你的<span class="hl">专属氛围感标签</span></h1>
+        <p class="desc">从审美偏好、穿搭习惯、环境喜好、情绪气场和给人的印象切入，看看你的气质更贴合哪一类氛围标签。</p>
+        <div class="tag-row">
+          <span class="tag">清冷疏离</span><span class="tag">温暖治愈</span><span class="tag">复古文艺</span>
+          <span class="tag">元气明亮</span><span class="tag">神秘沉静</span><span class="tag">慵懒松弛</span><span class="tag">飒爽利落</span>
+        </div>
+        <div class="meta-row">
+          <div class="m"><b>40</b><span>道情境选择题</span></div>
+          <div class="m"><b>7</b><span>类氛围标签</span></div>
+          <div class="m"><b>3</b><span>分钟左右</span></div>
+        </div>
+        <button type="button" class="btn" onclick="startQuiz()">开 始 测 试</button>
+        <p class="disclaimer">本测试为趣味气质联想，不代表专业审美判断或人格定论。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="quiz" class="view">
+    <div class="quiz-head">
+      <span class="step" id="stepText">1 / 40</span>
+      <div class="progress"><i id="barFill"></i></div>
+    </div>
+    <div class="q-card" id="qCard">
+      <div class="q-index" id="qIndex">第 1 题</div>
+      <div class="q-title" id="qTitle"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="quiz-foot">
+      <button type="button" class="btn-back" id="btnBack" onclick="prevQ()">←</button>
+      <button type="button" class="btn" id="btnNext" onclick="nextQ()">下一题</button>
+    </div>
+  </section>
+
+  <section id="result" class="view">
+    <div class="result-card" id="resultCard"></div>
+    <div class="result-actions">
+      <button type="button" class="btn ghost" onclick="restart()">再 测 一 次</button>
+      <p class="share-tip">截图保存本页，认领你的氛围感标签。</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DIMS = {
+  cool:   {label:"清冷疏离"},
+  warm:   {label:"温暖治愈"},
+  retro:  {label:"复古文艺"},
+  bright: {label:"元气明亮"},
+  mystery:{label:"神秘沉静"},
+  lazy:   {label:"慵懒松弛"},
+  crisp:  {label:"飒爽利落"}
+};
+
+const QUESTIONS = [
+  {q:"挑衣服时，你更倾向？", options:[
+    {t:"素色极简、干净有距离感", d:"cool"},
+    {t:"柔和暖调、让人看着亲近", d:"warm"},
+    {t:"带年代感的款式和版型", d:"retro"},
+    {t:"鲜亮活泼、看着就有精神", d:"bright"}
+  ]},
+  {q:"别人第一次见你，最可能的印象？", options:[
+    {t:"安静有距离、猜不透心思", d:"mystery"},
+    {t:"随性自在、怎么舒服怎么穿", d:"lazy"},
+    {t:"干脆利落、不拖泥带水", d:"crisp"},
+    {t:"冷淡克制、话不多", d:"cool"}
+  ]},
+  {q:"你喜欢的房间布置更像？", options:[
+    {t:"暖光软饰、温馨有人情味", d:"warm"},
+    {t:"旧物挂画、书卷气十足", d:"retro"},
+    {t:"明快鲜亮、色彩跳脱", d:"bright"},
+    {t:"暗色调、光线柔且安静", d:"mystery"}
+  ]},
+  {q:"你朋友圈发的照片多是？", options:[
+    {t:"松弛日常、不太讲究构图", d:"lazy"},
+    {t:"干净利落、线条感强的画面", d:"crisp"},
+    {t:"低饱和、留白很多的氛围图", d:"cool"},
+    {t:"暖色生活碎片、看着治愈", d:"warm"}
+  ]},
+  {q:"你待人接物的气场更接近？", options:[
+    {t:"怀旧细腻、有故事感", d:"retro"},
+    {t:"开朗外放、自带光感", d:"bright"},
+    {t:"低沉内敛、藏着心思", d:"mystery"},
+    {t:"松垮随和、没什么棱角", d:"lazy"}
+  ]},
+  {q:"你偏爱的色彩组合？", options:[
+    {t:"黑白灰冷调、清清爽爽", d:"crisp"},
+    {t:"米咖棕驼、温润柔和", d:"warm"},
+    {t:"墨绿焦糖、年代感配色", d:"retro"},
+    {t:"鹅黄粉橘、明快甜亮", d:"bright"}
+  ]},
+  {q:"放松下来时，你的状态是？", options:[
+    {t:"寡言冷淡、保持距离", d:"cool"},
+    {t:"温和体贴、让人安心", d:"warm"},
+    {t:"沉浸爱好、怀旧翻旧物", d:"retro"},
+    {t:"和朋友热闹打闹", d:"bright"}
+  ]},
+  {q:"你被夸得最多的是？", options:[
+    {t:"安静有味道、耐人寻味", d:"mystery"},
+    {t:"松弛舒服、毫无包袱", d:"lazy"},
+    {t:"干练帅气、很有气场", d:"crisp"},
+    {t:"气质清冷、不好接近", d:"cool"}
+  ]},
+  {q:"选歌单时，你偏好？", options:[
+    {t:"温柔治愈、旋律舒缓的歌", d:"warm"},
+    {t:"老唱片、民谣爵士类怀旧曲", d:"retro"},
+    {t:"节奏轻快、让人开心的歌", d:"bright"},
+    {t:"氛围感强、深夜氛围音乐", d:"mystery"}
+  ]},
+  {q:"你理想中的出行氛围是？", options:[
+    {t:"随意散漫、不赶行程", d:"lazy"},
+    {t:"简洁高效、目标明确", d:"crisp"},
+    {t:"冷淡高级、人烟稀少的地方", d:"cool"},
+    {t:"阳光暖暖、热闹亲切的去处", d:"warm"}
+  ]},
+  {q:"你给人的距离感通常是？", options:[
+    {t:"带着年代感、亲切又复古", d:"retro"},
+    {t:"靠近就觉得有活力", d:"bright"},
+    {t:"深不可测、看不透情绪", d:"mystery"},
+    {t:"毫无距离感、随和好相处", d:"lazy"}
+  ]},
+  {q:"你更看重穿搭的什么？", options:[
+    {t:"剪裁利落、线条干净", d:"crisp"},
+    {t:"色调柔和、显亲近感", d:"warm"},
+    {t:"款式特别、有年代风格", d:"retro"},
+    {t:"颜色明快、显气色", d:"bright"}
+  ]},
+  {q:"心情不好时，你会？", options:[
+    {t:"躲进安静角落、冷处理情绪", d:"cool"},
+    {t:"找人聊聊、被温暖安慰", d:"warm"},
+    {t:"翻老物件、听老歌平复", d:"retro"},
+    {t:"出门透气、做点开心的事", d:"bright"}
+  ]},
+  {q:"你更容易被哪种风格吸引？", options:[
+    {t:"暗调神秘、低调有深度", d:"mystery"},
+    {t:"随意慵懒、居家感十足", d:"lazy"},
+    {t:"帅气中性、英气利落", d:"crisp"},
+    {t:"极简冷感、高级克制", d:"cool"}
+  ]},
+  {q:"你说话的方式更像？", options:[
+    {t:"温柔客气、照顾对方感受", d:"warm"},
+    {t:"带点怀旧、喜欢聊旧事", d:"retro"},
+    {t:"语调轻快、情绪外露", d:"bright"},
+    {t:"声音偏低、话留三分", d:"mystery"}
+  ]},
+  {q:"你喜欢的生活细节是？", options:[
+    {t:"随性散漫、不讲究仪式", d:"lazy"},
+    {t:"干净规整、事事有条理", d:"crisp"},
+    {t:"清冷干净、少装饰留白", d:"cool"},
+    {t:"暖色小物、贴心小布置", d:"warm"}
+  ]},
+  {q:"在人群中，你的存在感是？", options:[
+    {t:"复古特别、一眼被认出", d:"retro"},
+    {t:"亮眼热闹、自带焦点", d:"bright"},
+    {t:"安静沉默、容易被忽略", d:"mystery"},
+    {t:"随和自在、融在人群里", d:"lazy"}
+  ]},
+  {q:"你对饰品和搭配的态度？", options:[
+    {t:"极简到几乎不戴配饰", d:"crisp"},
+    {t:"温润小件、搭配暖意", d:"warm"},
+    {t:"复古首饰、年代质感", d:"retro"},
+    {t:"亮色小物、点缀精神气", d:"bright"}
+  ]},
+  {q:"你心目中有质感的一天是？", options:[
+    {t:"安静独处、情绪很深", d:"mystery"},
+    {t:"赖床放空、慢慢悠悠", d:"lazy"},
+    {t:"清爽高效、把事办妥", d:"crisp"},
+    {t:"克制冷淡、不被打扰", d:"cool"}
+  ]},
+  {q:"你容易被哪种场所打动？", options:[
+    {t:"温暖明亮、充满人气的小店", d:"warm"},
+    {t:"旧书店、复古集市、老街区", d:"retro"},
+    {t:"明亮开阔、阳光充足的空间", d:"bright"},
+    {t:"昏暗幽暗、有氛围的清吧", d:"mystery"}
+  ]},
+  {q:"你的审美偏好更像？", options:[
+    {t:"松弛随意、舒适优先", d:"lazy"},
+    {t:"干练果断、拒绝冗余", d:"crisp"},
+    {t:"疏离冷感、高级克制", d:"cool"},
+    {t:"温柔暖色、亲和耐看", d:"warm"}
+  ]},
+  {q:"拍照时，你的表情和姿态？", options:[
+    {t:"怀旧文艺、带点故事感", d:"retro"},
+    {t:"笑容灿烂、姿态舒展", d:"bright"},
+    {t:"面无表情、眼神藏情绪", d:"mystery"},
+    {t:"瘫坐随性、怎么自在怎么来", d:"lazy"}
+  ]},
+  {q:"在熟人面前，你会？", options:[
+    {t:"干脆直接、不绕弯", d:"crisp"},
+    {t:"温和体贴、照顾气氛", d:"warm"},
+    {t:"翻旧账聊往事、很念旧", d:"retro"},
+    {t:"活泼话多、气氛担当", d:"bright"}
+  ]},
+  {q:"你对潮流热点的态度？", options:[
+    {t:"保持冷淡、不跟风", d:"cool"},
+    {t:"觉得温暖的流行都好", d:"warm"},
+    {t:"偏爱复古回潮的风格", d:"retro"},
+    {t:"追新鲜亮色、愿意尝试", d:"bright"}
+  ]},
+  {q:"你房间里最多的是？", options:[
+    {t:"深色摆件、神秘小物", d:"mystery"},
+    {t:"舒服抱枕毯子、慵懒物件", d:"lazy"},
+    {t:"简洁实用、线条利落的家具", d:"crisp"},
+    {t:"冷调素色、少而精的陈设", d:"cool"}
+  ]},
+  {q:"你散发的气质关键词更接近？", options:[
+    {t:"温润亲和、治愈感强", d:"warm"},
+    {t:"怀旧沉静、书卷气质", d:"retro"},
+    {t:"明朗朝气、感染力足", d:"bright"},
+    {t:"幽深内敛、捉摸不透", d:"mystery"}
+  ]},
+  {q:"你选礼物更看重？", options:[
+    {t:"随意实用、不讲究包装", d:"lazy"},
+    {t:"精致利落、拿得出手", d:"crisp"},
+    {t:"清冷别致、特别有格调", d:"cool"},
+    {t:"暖心贴心、顾及对方喜好", d:"warm"}
+  ]},
+  {q:"你日常的情绪基调是？", options:[
+    {t:"念旧多情、容易回味", d:"retro"},
+    {t:"轻松上扬、少有低落", d:"bright"},
+    {t:"低沉平稳、情绪不外露", d:"mystery"},
+    {t:"慵懒平和、波澜不惊", d:"lazy"}
+  ]},
+  {q:"你更适合哪种光线？", options:[
+    {t:"硬朗清晰、轮廓分明", d:"crisp"},
+    {t:"冷淡柔光、清透干净", d:"cool"},
+    {t:"暖黄灯光、温柔包裹", d:"warm"},
+    {t:"夕阳旧光、年代质感", d:"retro"}
+  ]},
+  {q:"你打理个人形象的风格？", options:[
+    {t:"明快亮眼、常换造型", d:"bright"},
+    {t:"低调暗调、不喜欢被注意", d:"mystery"},
+    {t:"不修边幅、舒适第一", d:"lazy"},
+    {t:"一丝不苟、干净帅气", d:"crisp"}
+  ]},
+  {q:"你最容易被人注意到的点？", options:[
+    {t:"清冷疏离的外在气质", d:"cool"},
+    {t:"温暖友善的待人态度", d:"warm"},
+    {t:"复古特别的穿着品味", d:"retro"},
+    {t:"开朗明亮的笑容状态", d:"bright"}
+  ]},
+  {q:"你向往给别人留下的社交印象？", options:[
+    {t:"神秘有深度、值得琢磨", d:"mystery"},
+    {t:"好相处、没压力的松弛感", d:"lazy"},
+    {t:"干练可靠、有能力气场", d:"crisp"},
+    {t:"冷淡克制、保持边界", d:"cool"}
+  ]},
+  {q:"在安静和热闹之间，你选？", options:[
+    {t:"温暖热闹、有人情味", d:"warm"},
+    {t:"怀旧安静、慢慢回味", d:"retro"},
+    {t:"明亮热闹、越闹越开心", d:"bright"},
+    {t:"幽暗安静、独处沉思", d:"mystery"}
+  ]},
+  {q:"你喜欢的物件质感是？", options:[
+    {t:"柔软蓬松、慵懒亲肤", d:"lazy"},
+    {t:"硬挺有型、剪裁利落", d:"crisp"},
+    {t:"哑光冷调、简洁高级", d:"cool"},
+    {t:"温润木质、暖意十足", d:"warm"}
+  ]},
+  {q:"你给人的第一印象更偏？", options:[
+    {t:"复古文艺、有故事感", d:"retro"},
+    {t:"元气满满、积极阳光", d:"bright"},
+    {t:"深沉安静、心思复杂", d:"mystery"},
+    {t:"随性自在、不拘小节", d:"lazy"}
+  ]},
+  {q:"你审美里最坚持的一点是？", options:[
+    {t:"简洁利落、去掉多余", d:"crisp"},
+    {t:"疏离干净、不讨好谁", d:"cool"},
+    {t:"柔和温暖、让人亲近", d:"warm"},
+    {t:"独特复古、不随大流", d:"retro"}
+  ]},
+  {q:"你休息日出门的造型？", options:[
+    {t:"鲜亮搭配、状态满分", d:"bright"},
+    {t:"暗调低调、藏在人群", d:"mystery"},
+    {t:"宽松舒适、随便套件就走", d:"lazy"},
+    {t:"利落打扮、清爽有型", d:"crisp"}
+  ]},
+  {q:"被哪种氛围环绕时你最舒服？", options:[
+    {t:"清冷安静、无人打扰", d:"cool"},
+    {t:"温暖包容、被人照顾", d:"warm"},
+    {t:"怀旧沉浸、做有情怀的事", d:"retro"},
+    {t:"明快活力、到处有惊喜", d:"bright"}
+  ]},
+  {q:"骨子里，你的气质底色是？", options:[
+    {t:"神秘深沉、内心有世界", d:"mystery"},
+    {t:"慵懒自在、不为难自己", d:"lazy"},
+    {t:"干脆独立、英气十足", d:"crisp"},
+    {t:"清冷淡然、与人群保持距离", d:"cool"}
+  ]},
+  {q:"如果用一个标签形容自己，你会选？", options:[
+    {t:"温柔治愈、让人安心", d:"warm"},
+    {t:"复古文艺、自带年代滤镜", d:"retro"},
+    {t:"元气明亮、情绪感染力强", d:"bright"},
+    {t:"松弛慵懒、生活感十足", d:"lazy"}
+  ]}
+];
+
+const PERSONAS = {
+  cool:{
+    name:"清冷疏离型", title:"克制独行客", avatar:"冷",
+    traits:["清冷克制","距离感强","极简审美","情绪内敛"],
+    reason:"你的气质带着一层淡淡的疏离感：审美偏极简冷调，话不多、情绪不外露，习惯与人保持舒适距离。你不刻意讨好谁，冷淡干净的外表下是一份独立自持的从容。",
+    scenes:["冷调极简的穿搭环境","需要独处空间的工作节奏","保持边界感的关系","低饱和、留白充足的生活场景"],
+    careers:["极简审美类方向","独立克制型岗位","保持距离的判断角色"],
+    hidden:"你的隐藏加分项是「高级感」——你不堆砌元素、不刻意亲近，这种克制反而形成独特的冷调气质，让人觉得有格调、不好接近。",
+    egg:"彩蛋：被人说“不好惹”，你其实觉得是种夸奖。",
+    quote:"“我冷淡，但不冷漠，只是不将就热闹。”",
+    banner:"linear-gradient(160deg,#8a97a8,#55617a)"
+  },
+  warm:{
+    name:"温暖治愈型", title:"亲和暖阳者", avatar:"暖",
+    traits:["柔和亲和","体贴治愈","暖调审美","情绪包容"],
+    reason:"你的气质像一层柔光暖调：待人温和、善于照顾感受，身边人靠近就觉得安心放松。你偏爱暖色软饰和亲切细节，亲和力是你最直观的标签，相处起来没有压力。",
+    scenes:["暖色温馨的生活空间","需要情绪照顾的相处场景","和善友善的团队氛围","亲和体贴的日常角色"],
+    careers:["关怀陪伴类方向","亲和服务型岗位","温柔治愈的支持角色"],
+    hidden:"你的隐藏加分项是「治愈力」——你能让人放下戒备、感到被善待，这种温暖亲和在人群里非常有亲和力。",
+    egg:"彩蛋：谁给你暖色调的善意，你最容易记在心里。",
+    quote:"“温柔不是软肋，是我给世界的温度。”",
+    banner:"linear-gradient(160deg,#e0a878,#b97a48)"
+  },
+  retro:{
+    name:"复古文艺型", title:"旧时光旅人", avatar:"复",
+    traits:["怀旧细腻","书卷气质","年代审美","有故事感"],
+    reason:"你的气质带着旧时光的滤镜：偏爱老物件、老歌和年代版型，内心细腻念旧，审美里有书卷气和故事感。你像从旧书页里走出来的人，独特又耐品。",
+    scenes:["旧书店老街区等怀旧场所","可发挥文艺爱好的环境","重视情怀与质感的关系","有年代氛围的生活场景"],
+    careers:["人文内容类方向","文创设计型岗位","怀旧文艺的创作角色"],
+    hidden:"你的隐藏加分项是「故事感」——你对年代细节和情怀很敏感，这种复古品味让你的气质特别、有厚度，不容易被潮流淹没。",
+    egg:"彩蛋：老唱片和旧物，比新潮流更让你心动。",
+    quote:"“旧时光里，藏着我最喜欢的样子。”",
+    banner:"linear-gradient(160deg,#a88a5f,#705638)"
+  },
+  bright:{
+    name:"元气明亮型", title:"朝阳感染力", avatar:"明",
+    traits:["开朗外放","朝气明快","亮色审美","情绪饱满"],
+    reason:"你的气质自带光感：性格开朗、情绪外露，喜欢亮色和明快氛围，走到哪里都带着活力。你感染力强，笑容和状态很容易带动身边人，是人群里明亮的存在。",
+    scenes:["明亮开阔的工作环境","需要活跃气氛的社交场景","阳光积极的生活节奏","带动情绪的团队角色"],
+    careers:["活跃传播类方向","外向沟通型岗位","阳光亮眼的氛围角色"],
+    hidden:"你的隐藏加分项是「感染力」——你的元气和明亮会感染周围，这种积极外放的状态非常有吸引力和号召力。",
+    egg:"彩蛋：你一开心，周围人的心情也跟着亮起来。",
+    quote:"“我自己就是一束光，走到哪儿亮到哪儿。”",
+    banner:"linear-gradient(160deg,#e8b85f,#c48a30)"
+  },
+  mystery:{
+    name:"神秘沉静型", title:"深巷观心人", avatar:"秘",
+    traits:["深沉内敛","心思藏得住","暗调审美","安静有深度"],
+    reason:"你的气质带着一层猜不透的沉静：情绪不外露，习惯独处思考，偏爱暗调和氛围感强的环境。你内心有自己的世界，话留三分，安静之下藏着别人看不透的深度。",
+    scenes:["幽暗安静的独处空间","需要深度思考的研究场景","低调内敛的关系模式","氛围沉浸的生活环境"],
+    careers:["深度洞察类方向","沉稳内秀型岗位","冷静旁观的判断角色"],
+    hidden:"你的隐藏加分项是「深度感」——你不轻易袒露内心，这种沉静和神秘感让人想慢慢了解，越相处越觉得有层次。",
+    egg:"彩蛋：真正的想法，你通常只说一半。",
+    quote:"“我安静，是因为心里已经翻涌过一遍。”",
+    banner:"linear-gradient(160deg,#5f637a,#3c4057)"
+  },
+  lazy:{
+    name:"慵懒松弛型", title:"自在漫游者", avatar:"懒",
+    traits:["随性自在","松弛无包袱","舒适优先","慵懒柔和"],
+    reason:"你的气质主打一个松弛：怎么舒服怎么来，不爱端着也不爱争，穿搭和生活都以自在为先。你随性随和、没什么棱角，给人一种毫无压力、想瘫着就瘫着的慵懒感。",
+    scenes:["宽松舒适的居家环境","节奏放松、不赶进度的日常","随和不勉强的关系","舒适优先的生活场景"],
+    careers:["自主松弛类方向","随性自由型岗位","自在不纠结的生活角色"],
+    hidden:"你的隐藏加分项是「松弛感」——你不内耗、不紧绷，这种随遇而安的自在状态，是很多人向往的生活气质。",
+    egg:"彩蛋：能躺着绝不坐着，是你的真实写照。",
+    quote:"“舒服最重要，姿态可以随便一点。”",
+    banner:"linear-gradient(160deg,#a8a08a,#756f58)"
+  },
+  crisp:{
+    name:"飒爽利落型", title:"干练飒行者", avatar:"飒",
+    traits:["干脆独立","英气利落","极简线条","独立飒爽"],
+    reason:"你的气质干净利落：审美偏剪裁线条感，说话做事不拖泥带水，性格果断独立。你拒绝冗余和拖沓，整体形象清爽帅气，自带干练不啰嗦的气场。",
+    scenes:["简洁高效的工作环境","需要果断决策的场景","清爽有条理的生活节奏","干练飒爽的团队角色"],
+    careers:["决策执行类方向","干练管理型岗位","清爽利落的行动角色"],
+    hidden:"你的隐藏加分项是「气场感」——你行事果断、形象利落，这种不拖泥带水的飒劲儿，让人一眼觉得可靠又帅气。",
+    egg:"彩蛋：纠结拖拉的事，你最看不下去。",
+    quote:"“干脆一点，路才走得爽。”",
+    banner:"linear-gradient(160deg,#7a8aa0,#4a5a70)"
+  }
+};
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+const $ = id => document.getElementById(id);
+
+function showView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  $(name).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function startQuiz(){ current=0; answers=new Array(QUESTIONS.length).fill(null); showView("quiz"); renderQ(false); }
+function renderQ(animate=true){
+  const q=QUESTIONS[current];
+  $("stepText").textContent=(current+1)+" / "+QUESTIONS.length;
+  $("barFill").style.width=(current/QUESTIONS.length*100)+"%";
+  $("qIndex").textContent="第 "+(current+1)+" 题";
+  $("qTitle").textContent=q.q;
+  const box=$("opts"); box.innerHTML="";
+  const letters=["A","B","C","D"];
+  q.options.forEach((op,i)=>{
+    const div=document.createElement("div");
+    div.className="opt"+(answers[current]===i?" selected":"");
+    div.innerHTML=`<div class="badge">${letters[i]}</div><div class="txt">${op.t}</div>`;
+    div.onclick=()=>selectOption(i);
+    box.appendChild(div);
+  });
+  $("btnNext").textContent=current===QUESTIONS.length-1?"查看结果":"下一题";
+  $("btnBack").style.visibility=current===0?"hidden":"visible";
+  if(animate){const card=$("qCard");card.classList.remove("enter");void card.offsetWidth;card.classList.add("enter");}
+}
+function selectOption(i){ answers[current]=i; [...$("opts").children].forEach((el,idx)=>el.classList.toggle("selected",idx===i)); }
+function nextQ(){
+  if(answers[current]===null){ $("qCard").animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300}); return; }
+  if(current<QUESTIONS.length-1){current++;renderQ();}else{finish();}
+}
+function prevQ(){ if(current>0){current--;renderQ();} }
+
+function calcScores(){
+  const scores={}; Object.keys(DIMS).forEach(k=>scores[k]=0);
+  answers.forEach((ans,qi)=>{ if(ans===null)return; scores[QUESTIONS[qi].options[ans].d]+=3; });
+  return scores;
+}
+function pickPersona(scores){ const order=Object.keys(PERSONAS);let best=order[0]; order.forEach(k=>{if(scores[k]>scores[best])best=k;}); return best; }
+function finish(){ const scores=calcScores(); renderResult(pickPersona(scores),scores); showView("result"); }
+function renderResult(key,scores){
+  const p=PERSONAS[key]; const max=Math.max(1,...Object.values(scores));
+  const bars=Object.keys(DIMS).map(k=>{const w=Math.round(scores[k]/max*100);return `<div class="bar-row"><div class="bl">${DIMS[k].label}</div><div class="bt"><i style="width:${w}%"></i></div><div class="bv">${scores[k]}</div></div>`;}).join("");
+  $("resultCard").innerHTML=`
+    <div class="result-banner" style="background:${p.banner}">
+      <div class="r-avatar">${p.avatar}</div>
+      <div class="r-kicker">你 的 专 属 氛 围 感 标 签</div>
+      <div class="r-name">${p.name}</div>
+      <div class="r-cat">${p.title} · 与你高度契合</div>
+    </div>
+    <div class="r-quote">${p.quote}</div>
+    <div class="r-body">
+      <div class="r-block"><h3>标签画像</h3><div class="trait-list">${p.traits.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>标签匹配理由</h3><p>${p.reason}</p></div>
+      <div class="r-block"><h3>气质场景</h3><div class="trait-list">${p.scenes.map(t=>`<span>${t}</span>`).join("")}</div></div>
+      <div class="r-block"><h3>风格方向参考</h3><div class="trait-list">${p.careers.map(t=>`<span>${t}</span>`).join("")}</div><p class="r-note">* 氛围标签为趣味联想，不代表专业审美或人格定论。</p></div>
+      <div class="r-block"><h3>隐藏加分项</h3><p>${p.hidden}</p></div>
+      <div class="r-block"><h3>趣味彩蛋</h3><div class="egg">${p.egg}</div></div>
+      <div class="r-block"><h3>你的七维画像</h3><div class="bars">${bars}</div></div>
+    </div>`;
+}
+function restart(){ showView("home"); }
+if(QUESTIONS.length!==40) console.warn("题目数量为 "+QUESTIONS.length+"，预期 40");
+</script>
+</body>
+</html>
